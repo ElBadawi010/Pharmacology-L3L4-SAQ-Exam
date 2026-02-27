@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exam: Pharmacodynamics Essay</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #006064; --secondary: #00838f; --accent: #ff6f00; --bg: #e0f7fa; --text: #263238; --white: #ffffff; --success: #43a047; --error: #d32f2f; }
+        body { font-family: 'Cairo', 'Poppins', sans-serif; background-color: var(--bg); color: var(--text); margin: 0; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        .container { background: var(--white); width: 95%; max-width: 800px; border-radius: 15px; box-shadow: 0 8px 25px rgba(0,0,0,0.1); padding: 30px; text-align: center; position: relative; border-top: 8px solid var(--accent); }
+        
+        h1, h2, h3 { margin: 10px 0; color: var(--primary); }
+        .btn { background: var(--primary); color: white; border: none; padding: 12px 35px; font-size: 1.1rem; border-radius: 8px; cursor: pointer; font-family: inherit; margin-top: 20px; transition: 0.3s; font-weight: bold; }
+        .btn:hover { background: var(--secondary); transform: translateY(-2px); }
+        .btn-yes { background: var(--success); width: 45%; margin: 5px; }
+        .btn-no { background: var(--error); width: 45%; margin: 5px; }
+        
+        .question-card { background: #fafafa; border: 1px solid #ddd; border-right: 5px solid var(--secondary); padding: 20px; border-radius: 8px; margin-bottom: 20px; text-align: right; }
+        .q-label { font-size: 0.9rem; color: var(--accent); font-weight: bold; display: block; margin-bottom: 5px; text-transform: uppercase; }
+        .q-text { font-size: 1.2rem; font-weight: 700; line-height: 1.6; }
+        
+        .essay-area { width: 95%; height: 120px; padding: 15px; border: 2px solid #cfd8dc; border-radius: 8px; font-family: inherit; font-size: 1rem; resize: vertical; margin-top: 10px; }
+        .essay-area:focus { border-color: var(--primary); outline: none; }
+        
+        .model-answer-box { display: none; background: #e8f5e9; border: 1px solid #c8e6c9; padding: 20px; margin-top: 20px; text-align: right; border-radius: 8px; font-size: 1rem; line-height: 1.8; white-space: pre-line; color: #1b5e20; }
+        
+        .screen { display: none; }
+        .screen.active { display: block; animation: fadeIn 0.5s; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        
+        .progress-container { width: 100%; background: #eee; height: 10px; border-radius: 5px; margin: 20px 0; overflow: hidden; }
+        .progress-bar { height: 100%; background: var(--accent); width: 0%; transition: width 0.3s; }
+        
+        #timer { font-size: 1.2rem; font-weight: bold; color: var(--error); margin: 10px 0; direction: ltr; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="start-screen" class="screen active">
+        <h1>Dr. El-Sayed El-Badawy</h1>
+        <h3>Pharmacodynamics Essay Exam</h3>
+        <p>Short Structured Essay Questions (Based on Revision File)</p>
+        <div style="background: #e0f2f1; padding: 15px; border-radius: 8px; margin: 20px 0; text-align: right;">
+            <strong>تعليمات الامتحان:</strong>
+            <ul style="list-style-position: inside; padding: 0;">
+                <li>عدد الأسئلة: 20 سؤال (بالترتيب من الملف).</li>
+                <li>المصدر: ملفات الشرح والمراجعة فقط.</li>
+                <li>نظام التصحيح: تصحيح ذاتي (قارن إجابتك بالنموذج).</li>
+            </ul>
+        </div>
+        <button class="btn" onclick="startQuiz()">ابدأ الامتحان</button>
+    </div>
+
+    <div id="quiz-screen" class="screen">
+        <div class="progress-container"><div id="progress" class="progress-bar"></div></div>
+        <div id="timer">01:30</div>
+        
+        <div class="question-card">
+            <span class="q-label" id="q-type">Question Type</span>
+            <div class="q-text" id="question-text">Loading...</div>
+        </div>
+        
+        <textarea class="essay-area" id="user-input" placeholder="اكتب إجابتك هنا (أو جاوب شفهياً ثم اضغط إظهار الإجابة)..."></textarea>
+        
+        <button id="show-answer-btn" class="btn" onclick="showModelAnswer()">إظهار الإجابة النموذجية 👁️</button>
+        
+        <div id="model-answer-block" class="model-answer-box">
+            <strong style="display:block; border-bottom:1px solid #a5d6a7; padding-bottom:5px; margin-bottom:10px;">✅ الإجابة النموذجية (من الملف):</strong>
+            <span id="model-text"></span>
+            
+            <div style="margin-top: 20px; border-top: 1px dashed #aaa; padding-top: 15px; text-align: center;">
+                <p>هل كانت إجابتك قريبة من الصحيح؟</p>
+                <button class="btn btn-yes" onclick="grade(true)">نعم (صحيحة)</button>
+                <button class="btn btn-no" onclick="grade(false)">لا (خاطئة)</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="result-screen" class="screen">
+        <h2>نتيجة الامتحان</h2>
+        <div style="font-size: 4rem; font-weight: bold; color: var(--primary); margin: 20px 0;" id="final-score">0%</div>
+        <p id="final-msg" style="font-size: 1.2rem; font-weight: bold;"></p>
+        
+        <div style="margin-top: 30px; background: #f1f8e9; padding: 20px; border-radius: 10px;">
+            <p>أرسل نتيجتك للدكتور:</p>
+            <a id="wa-link" href="#" target="_blank" class="btn" style="background: #25D366; text-decoration: none; display: inline-block;">WhatsApp 📱</a>
+        </div>
+        
+        <button class="btn" onclick="location.reload()" style="background: #546e7a; margin-top: 20px;">إعادة الامتحان 🔄</button>
+    </div>
+</div>
+
+<script>
+    // ================= DATA SOURCE =================
+    // الأسئلة مأخوذة حرفياً من "Short structured essay questions" (صفحة 43 وما بعدها)
+    const questions = [
+        {
+            text: "1. Pharmacokinetics versus Pharmacodynamics",
+            answer: "• Pharmacokinetics: What the body does to the drug (ADME: Absorption, Distribution, Metabolism, Excretion).\n• Pharmacodynamics: What the drug does to the body (Mechanism of action + Pharmacological effects).",
+            type: "Compare"
+        },
+        {
+            text: "2. Affinity versus Efficacy",
+            answer: "• Affinity: The ability of the drug to bind to the receptor (determines occupancy).\n• Efficacy (Intrinsic Activity): The ability of the drug-receptor complex to produce a response (determines magnitude of effect).",
+            type: "Compare"
+        },
+        {
+            text: "3. Agonist versus Antagonist",
+            answer: "• Agonist: Has both Affinity and Efficacy (Binds and activates).\n• Antagonist: Has Affinity but NO Efficacy (Binds but blocks/does not activate).",
+            type: "Compare"
+        },
+        {
+            text: "4. Potency versus Efficacy",
+            answer: "• Potency: The dose required to produce 50% of the maximal effect (Location on X-axis). Lower dose = Higher potency.\n• Efficacy (Emax): The maximal response a drug can produce (Location on Y-axis).",
+            type: "Compare"
+        },
+        {
+            text: "5. Agonist versus Partial Agonist",
+            answer: "• Full Agonist: Produces maximal response (Efficacy = 1).\n• Partial Agonist: Produces sub-maximal response even at full receptor occupancy (Efficacy > 0 but < 1). Acts as an antagonist in presence of a full agonist.",
+            type: "Compare"
+        },
+        {
+            text: "6. Quantal versus Graded dose response relationship",
+            answer: "• Graded Dose-Response: Response increases continuously with dose (e.g., Blood Pressure, Heart Rate).\n• Quantal Dose-Response: All-or-None response in a population (e.g., Sleep/Wake, Dead/Alive, Convulsion/No Convulsion).",
+            type: "Compare"
+        },
+        {
+            text: "7. Therapeutic Index versus Therapeutic Window",
+            answer: "• Therapeutic Index (TI): Ratio of LD50/ED50. Indicates safety margin.\n• Therapeutic Window: The concentration range between the Minimum Effective Concentration (MEC) and the Minimum Toxic Concentration (MTC).",
+            type: "Compare"
+        },
+        {
+            text: "8. Pharmacologic versus Physiologic Antagonism",
+            answer: "• Pharmacologic: Antagonist binds to the SAME receptor as agonist (e.g., Atropine vs Acetylcholine).\n• Physiologic: Two drugs act on DIFFERENT receptors producing opposite effects (e.g., Adrenaline increasing BP vs Histamine decreasing BP).",
+            type: "Compare"
+        },
+        {
+            text: "9. Reversible versus Irreversible Antagonism",
+            answer: "• Reversible Competitive: Binds reversibly (weak bonds). Surmountable by increasing agonist dose. Parallel shift to right.\n• Irreversible Competitive: Binds covalently (strong bonds). Non-surmountable. Depression of Emax.",
+            type: "Compare"
+        },
+        {
+            text: "10. Chemical versus Physical Antagonism",
+            answer: "• Chemical: Direct chemical reaction between drugs in solution (e.g., Antacids neutralizing acid, or Protamine +ve neutralizing Heparin -ve [Charge neutralization is often classified as chemical/physical depending on text]).\n• Physical: Adsorption of drug (e.g., Activated Charcoal adsorbing alkaloids).",
+            type: "Compare"
+        },
+        {
+            text: "11. Summation versus Synergism",
+            answer: "• Summation (Addition): 1 + 1 = 2. Combined effect equals sum of individual effects (Drugs with SAME mechanism).\n• Synergism: 1 + 1 > 2. Combined effect is greater than sum (Drugs with DIFFERENT mechanisms).",
+            type: "Compare"
+        },
+        {
+            text: "12. Addition versus Potentiation",
+            answer: "• Addition: Effect A + Effect B = Total Effect (Both active).\n• Potentiation: 0 + 1 > 1. A drug with no effect enhances the effect of another drug (e.g., Clavulanic acid + Amoxicillin).",
+            type: "Compare"
+        },
+        {
+            text: "13. Idiosyncrasy (Increased vs Decreased response)",
+            answer: "• Definition: Genetically determined abnormal response.\n• Increased: e.g., Slow acetylators (INH toxicity).\n• Decreased: e.g., Fast acetylators (Therapeutic failure).",
+            type: "Short Note"
+        },
+        {
+            text: "14. Idiosyncratic versus Augmented ADRs (Type B vs A)",
+            answer: "• Augmented (Type A): Predictable, Dose-dependent, Extension of pharmacological effect.\n• Idiosyncratic (Type B): Bizarre, Unpredictable, Dose-independent, Genetic/Immunologic basis.",
+            type: "Compare"
+        },
+        {
+            text: "15. Hypo-reactivity versus Hyper-reactivity",
+            answer: "• Hypo-reactivity: Decreased response to a drug (Tolerance).\n• Hyper-reactivity: Patients react to a low dose with an exaggerated effect (Supersensitivity).",
+            type: "Compare"
+        },
+        {
+            text: "16. Tolerance versus Intolerance",
+            answer: "• Tolerance: Gradual decrease in response upon repeated administration (Acquired).\n• Intolerance: Low threshold to the normal pharmacological action of a drug (Quantitative deviation, often genetic).",
+            type: "Compare"
+        },
+        {
+            text: "17. Rebound versus Withdrawal Response",
+            answer: "• Rebound: Symptoms return in a more severe form than before treatment (e.g., Rebound HTN after stopping Clonidine).\n• Withdrawal: New set of symptoms characteristic of the drug class upon abrupt cessation (Physical dependence).",
+            type: "Compare"
+        },
+        {
+            text: "18. Type A versus Type B ADRs",
+            answer: "• Type A (Augmented): Common, Predictable, Low Mortality, Dose-related (e.g., Bleeding from Warfarin).\n• Type B (Bizarre): Rare, Unpredictable, High Mortality, Not dose-related (e.g., Penicillin anaphylaxis).",
+            type: "Compare"
+        },
+        {
+            text: "19. FDA Pregnancy Category A versus X",
+            answer: "• Category A: Controlled studies in women fail to demonstrate a risk to the fetus (Safe).\n• Category X: Studies demonstrate fetal abnormalities. Risk outweighs any benefit. Contraindicated in pregnancy (e.g., Thalidomide, Isotretinoin).",
+            type: "Compare"
+        },
+        {
+            text: "20. Define: Tachyphylaxis",
+            answer: "• Definition: Acute, sudden decrease in response to a drug after a few doses (Rapid tolerance).\n• Cause: Depletion of neurotransmitters (e.g., Ephedrine/Tyramine).",
+            type: "Define"
+        }
+    ];
+
+    // ================= LOGIC =================
+    let currentIdx = 0;
+    let score = 0;
+    let timeLeft = 90;
+    let timerInterval;
+
+    function startQuiz() {
+        document.getElementById('start-screen').classList.remove('active');
+        document.getElementById('quiz-screen').classList.add('active');
+        loadQuestion();
+    }
+
+    function loadQuestion() {
+        if (currentIdx >= questions.length) {
+            endQuiz();
+            return;
+        }
+
+        // Reset UI
+        document.getElementById('model-answer-block').style.display = 'none';
+        document.getElementById('show-answer-btn').style.display = 'inline-block';
+        document.getElementById('user-input').value = '';
+        document.getElementById('user-input').disabled = false;
+        
+        // Load Data
+        const q = questions[currentIdx];
+        document.getElementById('q-type').innerText = q.type;
+        document.getElementById('question-text').innerText = q.text;
+        
+        // Progress
+        const pct = ((currentIdx) / questions.length) * 100;
+        document.getElementById('progress').style.width = pct + '%';
+
+        // Timer
+        timeLeft = 90;
+        document.getElementById('timer').innerText = `⏳ ${timeLeft}s`;
+        clearInterval(timerInterval);
+        timerInterval = setInterval(() => {
+            timeLeft--;
+            document.getElementById('timer').innerText = `⏳ ${timeLeft}s`;
+            if (timeLeft <= 0) {
+                clearInterval(timerInterval);
+                showModelAnswer();
+            }
+        }, 1000);
+    }
+
+    function showModelAnswer() {
+        clearInterval(timerInterval);
+        const q = questions[currentIdx];
+        document.getElementById('model-text').innerText = q.answer;
+        document.getElementById('model-answer-block').style.display = 'block';
+        document.getElementById('show-answer-btn').style.display = 'none';
+        document.getElementById('user-input').disabled = true;
+    }
+
+    function grade(isCorrect) {
+        if (isCorrect) score++;
+        currentIdx++;
+        loadQuestion();
+    }
+
+    function endQuiz() {
+        document.getElementById('quiz-screen').classList.remove('active');
+        document.getElementById('result-screen').classList.add('active');
+        
+        const finalPct = Math.round((score / questions.length) * 100);
+        document.getElementById('final-score').innerText = finalPct + "%";
+        
+        let msg = "";
+        if(finalPct >= 85) msg = "Excellent! (ممتاز) 🌟";
+        else if(finalPct >= 75) msg = "Very Good (جيد جداً) 👏";
+        else if(finalPct >= 60) msg = "Good (جيد) 👍";
+        else msg = "Needs Revision (محتاج مراجعة) 📚";
+        
+        document.getElementById('final-msg').innerText = msg;
+
+        // WhatsApp Link
+        const text = `Dr. El-Sayed, I finished the Pharmacodynamics Essay Exam.\nScore: ${score}/20 (${finalPct}%)\nRank: ${msg}`;
+        document.getElementById('wa-link').href = `https://wa.me/201065615878?text=${encodeURIComponent(text)}`;
+    }
+</script>
+
+</body>
+</html>
